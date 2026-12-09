@@ -8,6 +8,7 @@ export class CartPage {
   readonly itemQuantities: Locator;
   readonly continueShoppingButton: Locator;
   readonly checkoutButton: Locator;
+  readonly cartBadge: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -17,6 +18,8 @@ export class CartPage {
     this.itemQuantities = page.getByTestId('item-quantity');
     this.continueShoppingButton = page.getByTestId('continue-shopping');
     this.checkoutButton = page.getByTestId('checkout');
+    // The badge is in the shared page header.
+    this.cartBadge = page.getByTestId('shopping-cart-badge');
   }
 
   async goto() {
