@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { STANDARD_USER_AUTH } from './tests/support/auth';
 
 /**
  * Read environment variables from file.
@@ -37,9 +38,19 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    /* Logs in once as standard_user and saves the session for the projects below. */
+    {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
+
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: STANDARD_USER_AUTH,
+      },
+      dependencies: ['setup'],
     },
 
     /* Firefox disabled: the browser fails to launch on the dev machine with
@@ -47,12 +58,20 @@ export default defineConfig({
      * See "Known limitations" in docs/exploratory-notes.md. */
 //    {
 //      name: 'firefox',
-//      use: { ...devices['Desktop Firefox'] },
+//      use: {
+//        ...devices['Desktop Firefox'],
+//        storageState: STANDARD_USER_AUTH,
+//      },
+//      dependencies: ['setup'],
 //    },
 
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      use: {
+        ...devices['Desktop Safari'],
+        storageState: STANDARD_USER_AUTH,
+      },
+      dependencies: ['setup'],
     },
 
     /* Test against mobile viewports. */

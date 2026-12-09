@@ -4,6 +4,10 @@ import { LoginPage } from '../pages/LoginPage';
 // Public demo password, shown on the SauceDemo login page.
 const PASSWORD = 'secret_sauce';
 
+// These tests cover logging in, so they must start logged out:
+// override the saved session the browser projects use by default.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('Login', () => {
   let loginPage: LoginPage;
 
