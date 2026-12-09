@@ -43,9 +43,20 @@ CLAUDE.md   Rules for writing tests in this repo (used by Claude Code)
 Requires Node.js (LTS).
 
 ```bash
+# Get the code and move into the project folder
+git clone https://github.com/kkudhail/playwright-portfolio.git
+cd playwright-portfolio
+
+# Install dependencies
 npm ci
+
+# Install the browsers Playwright uses
 npx playwright install
+
+# Run the tests
 npx playwright test
+
+# Open the HTML report
 npx playwright show-report
 ```
 
