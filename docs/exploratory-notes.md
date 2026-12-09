@@ -199,3 +199,13 @@ problem is detected, not that the user works.
 - Start with the P0 happy path and the cart and badge tests.
 - Mark tests that cover known bugs as expected failures (`test.fail()`) with
   the bug number, so they record the defect without blocking the build.
+
+## Known limitations
+
+- **Firefox does not run (2026-12-09).** The Firefox project is commented out
+  in `playwright.config.ts` because Firefox fails to launch before any test
+  starts: `browserType.launch: Failed to launch the browser process` with
+  `Could not find profile folder.` (Playwright 1.65.2, Firefox build 1572,
+  macOS). Chromium and WebKit run normally. It fails outside the sandbox too,
+  and after a forced reinstall (`npx playwright install --force firefox`);
+  cause unknown.

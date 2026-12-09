@@ -26,7 +26,10 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+    baseURL: 'https://www.saucedemo.com',
+
+    /* SauceDemo uses data-test attributes, so page.getByTestId() targets them. */
+    testIdAttribute: 'data-test',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -39,6 +42,9 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
 
+    /* Firefox disabled: the browser fails to launch on the dev machine with
+     * "Could not find profile folder." (Playwright 1.65.2, Firefox build 1572).
+     * See "Known limitations" in docs/exploratory-notes.md. */
 //    {
 //      name: 'firefox',
 //      use: { ...devices['Desktop Firefox'] },
