@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { InventoryPage } from '../pages/InventoryPage';
 import { LoginPage } from '../pages/LoginPage';
 
 // Public demo password, shown on the SauceDemo login page.
@@ -17,11 +18,13 @@ test.describe('Login', () => {
   });
 
   test('valid login lands on the products page', async ({ page }) => {
+    const inventoryPage = new InventoryPage(page);
+
     await loginPage.login('standard_user', PASSWORD);
 
     await expect(page).toHaveURL('/inventory.html');
-    await expect(page.getByTestId('title')).toHaveText('Products');
-    await expect(page.getByTestId('inventory-list')).toBeVisible();
+    await expect(inventoryPage.title).toHaveText('Products');
+    await expect(inventoryPage.inventoryList).toBeVisible();
   });
 
   test('locked_out_user is blocked with the locked-out message', async ({ page }) => {
