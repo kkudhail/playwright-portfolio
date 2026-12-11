@@ -1,25 +1,25 @@
 import type { Locator, Page } from '@playwright/test';
+import { Header } from './components/Header';
 
 export class CartPage {
   readonly page: Page;
+  readonly header: Header;
   readonly cartItems: Locator;
   readonly itemNames: Locator;
   readonly itemPrices: Locator;
   readonly itemQuantities: Locator;
   readonly continueShoppingButton: Locator;
   readonly checkoutButton: Locator;
-  readonly cartBadge: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.header = new Header(page);
     this.cartItems = page.getByTestId('inventory-item');
     this.itemNames = page.getByTestId('inventory-item-name');
     this.itemPrices = page.getByTestId('inventory-item-price');
     this.itemQuantities = page.getByTestId('item-quantity');
     this.continueShoppingButton = page.getByTestId('continue-shopping');
     this.checkoutButton = page.getByTestId('checkout');
-    // The badge is in the shared page header.
-    this.cartBadge = page.getByTestId('shopping-cart-badge');
   }
 
   async goto() {

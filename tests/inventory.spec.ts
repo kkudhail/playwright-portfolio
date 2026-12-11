@@ -38,11 +38,11 @@ test.describe('Product list', () => {
     const button = inventoryPage.item(product).getByTestId(/^(add-to-cart|remove)-/);
 
     await expect(button).toHaveText('Add to cart');
-    await expect(inventoryPage.cartBadge).toBeHidden();
+    await expect(inventoryPage.header.cartBadge).toBeHidden();
 
     await inventoryPage.addToCart(product);
 
     await expect(button).toHaveText('Remove');
-    await expect(inventoryPage.cartBadge).toHaveText('1');
+    await expect(inventoryPage.header.cartBadge).toHaveText('1');
   });
 });

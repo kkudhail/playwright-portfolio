@@ -22,7 +22,7 @@ test.describe('Cart', () => {
     const listPrice = await inventoryPage.item(product).getByTestId('inventory-item-price').innerText();
 
     await inventoryPage.addToCart(product);
-    await inventoryPage.cartLink.click();
+    await inventoryPage.header.openCart();
 
     await expect(page).toHaveURL('/cart.html');
     await expect(cartPage.cartItems).toHaveCount(1);
@@ -36,15 +36,15 @@ test.describe('Cart', () => {
     const product = 'Sauce Labs Bike Light';
 
     await inventoryPage.addToCart(product);
-    await inventoryPage.cartLink.click();
+    await inventoryPage.header.openCart();
     await expect(page).toHaveURL('/cart.html');
     await expect(cartPage.item(product)).toBeVisible();
-    await expect(cartPage.cartBadge).toHaveText('1');
+    await expect(cartPage.header.cartBadge).toHaveText('1');
 
     await cartPage.removeItem(product);
 
     await expect(cartPage.cartItems).toHaveCount(0);
-    await expect(cartPage.cartBadge).toBeHidden();
+    await expect(cartPage.header.cartBadge).toBeHidden();
   });
 
   test('adding a product from its details page updates the badge and it appears in the cart', async ({
@@ -58,14 +58,14 @@ test.describe('Cart', () => {
     await expect(page.getByTestId('back-to-products')).toBeVisible();
     await expect(page.getByTestId('inventory-item-name')).toHaveText(product);
     const detailsPrice = await page.getByTestId('inventory-item-price').innerText();
-    await expect(inventoryPage.cartBadge).toBeHidden();
+    await expect(inventoryPage.header.cartBadge).toBeHidden();
 
     await page.getByTestId('add-to-cart').click();
 
     await expect(page.getByTestId('remove')).toHaveText('Remove');
-    await expect(inventoryPage.cartBadge).toHaveText('1');
+    await expect(inventoryPage.header.cartBadge).toHaveText('1');
 
-    await inventoryPage.cartLink.click();
+    await inventoryPage.header.openCart();
 
     await expect(page).toHaveURL('/cart.html');
     await expect(cartPage.cartItems).toHaveCount(1);
