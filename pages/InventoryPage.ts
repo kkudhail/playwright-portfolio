@@ -1,22 +1,21 @@
 import type { Locator, Page } from '@playwright/test';
+import { Header } from './components/Header';
 
 export class InventoryPage {
   readonly page: Page;
+  readonly header: Header;
   readonly title: Locator;
   readonly inventoryList: Locator;
   readonly inventoryItems: Locator;
   readonly sortDropdown: Locator;
-  readonly cartBadge: Locator;
-  readonly cartLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.header = new Header(page);
     this.title = page.getByTestId('title');
     this.inventoryList = page.getByTestId('inventory-list');
     this.inventoryItems = page.getByTestId('inventory-item');
     this.sortDropdown = page.getByTestId('product-sort-container');
-    this.cartBadge = page.getByTestId('shopping-cart-badge');
-    this.cartLink = page.getByTestId('shopping-cart-link');
   }
 
   async goto() {
