@@ -4,6 +4,8 @@ import type { Locator, Page } from '@playwright/test';
 export class CheckoutOverviewPage {
   readonly page: Page;
   readonly items: Locator;
+  /** The price of each item listed, e.g. "$29.99". */
+  readonly itemPrices: Locator;
   /** Text is "Item total: $<amount>". */
   readonly itemTotal: Locator;
   /** Text is "Tax: $<amount>". */
@@ -16,6 +18,7 @@ export class CheckoutOverviewPage {
   constructor(page: Page) {
     this.page = page;
     this.items = page.getByTestId('inventory-item');
+    this.itemPrices = this.items.getByTestId('inventory-item-price');
     this.itemTotal = page.getByTestId('subtotal-label');
     this.tax = page.getByTestId('tax-label');
     this.total = page.getByTestId('total-label');
