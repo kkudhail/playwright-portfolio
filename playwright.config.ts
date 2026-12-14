@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 import { STANDARD_USER_AUTH } from './tests/support/auth';
 
+/* API tests live in tests/api/ and run only in the 'api' project. */
+const API_TESTS = /tests[\\/]api[\\/]/;
+
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -42,10 +45,26 @@ export default defineConfig({
     {
       name: 'setup',
       testMatch: /.*\.setup\.ts/,
+      testIgnore: API_TESTS,
+    },
+
+    /* Restful Booker API tests: no browser, no saved session, and run once
+     * rather than once per browser. See docs/api-notes.md. */
+    {
+      name: 'api',
+      testMatch: API_TESTS,
+      use: {
+        baseURL: 'https://restful-booker.herokuapp.com',
+        extraHTTPHeaders: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      },
     },
 
     {
       name: 'chromium',
+      testIgnore: API_TESTS,
       use: {
         ...devices['Desktop Chrome'],
         storageState: STANDARD_USER_AUTH,
@@ -67,6 +86,7 @@ export default defineConfig({
 
     {
       name: 'webkit',
+      testIgnore: API_TESTS,
       use: {
         ...devices['Desktop Safari'],
         storageState: STANDARD_USER_AUTH,
