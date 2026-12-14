@@ -29,6 +29,18 @@
   test.fail();
   ```
 
+## API tests
+- API tests for Restful Booker go in `tests/api/` and run only in the `api` project (no browser). Shared helpers and the demo credentials are in `tests/support/bookingApi.ts`; API behaviour is recorded in `docs/api-notes.md`.
+- Each test creates its own data and cleans up after itself (delete what it created, e.g. in `afterEach` or a `finally`). The sandbox is shared, so use `buildBooking()` for unique names.
+- Never rely on fixed booking IDs; use the ID returned when the test creates a booking.
+- Check the status AND the body of every response.
+- For `/auth`, always check the body (`token` present, or `reason: "Bad credentials"`): bad credentials return 200, so the status alone proves nothing.
+- Test what the API docs say. Mark clear bugs with `test.fail()` and a comment linking to the entry in `docs/api-notes.md`, e.g.:
+  ```ts
+  // Known bug: see docs/api-notes.md#2-surprises-and-departures-from-rest-conventions
+  test.fail();
+  ```
+
 ## Before finishing any change
 - Run the tests: `npx playwright test`.
 - Report the results honestly: passes, failures and anything skipped, with the failing output.
