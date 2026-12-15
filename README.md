@@ -59,10 +59,32 @@ Two tests check the correct behaviour for a known bug and are marked `test.fail(
 - **SauceDemo:** an empty cart can be checked out. See [exploratory notes, finding 4](docs/exploratory-notes.md#4-an-empty-cart-can-be-checked-out).
 - **Restful Booker:** a booking with a required field missing returns 500 instead of 400. See [API notes, section 2](docs/api-notes.md#2-surprises-and-departures-from-rest-conventions).
 
-### Planned next
+## Performance checks
 
-- k6 performance check
-- Page-load timings
+These run by hand only. They're kept out of `npx playwright test` and CI. The plan, the baselines and the findings are in [docs/perf-notes.md](docs/perf-notes.md).
+
+**What's measured**
+
+- **Restful Booker load test (k6):** 10 virtual users for 1 minute. Each one creates, reads, searches for, updates and deletes a booking. Thresholds: p95 under 500 ms overall and for each endpoint, under 1% failed requests, over 99% checks passed. The load is capped at 10 requests per second, every booking is deleted, and the run stops early if errors pass 10%.
+- **SauceDemo page-load timings (Playwright, Chromium):** 7 pages, each loaded 10 times in a fresh browser context and timed with the browser's Navigation Timing API. Two more rows time logging in (from the click until the products page shows) for `standard_user` and `performance_glitch_user`. The report gives the median and the worst run for each row, slowest first, and flags rows that are SLOW (median over the 1000 ms budget) or UNSTABLE.
+
+**How to run**
+
+```bash
+# k6 load test (needs k6: brew install k6). Start it just after the
+# sandbox's ~10-minute reset; see docs/perf-notes.md.
+npm run perf:api
+
+# Page-load timings: table in perf/results/page-load.md, and in the
+# HTML report at perf/results/html-report
+npm run perf:pages
+```
+
+**Latest results (2026-12-15)**
+
+- **k6, 10 VUs:** passed every threshold. p95 132 ms overall and 111–144 ms per endpoint, 0% errors, 100% checks, 612 requests. An earlier run failed because the sandbox reset partway through. Re-running after a reset, rather than raising the threshold, is now a rule.
+- **Page loads:** 208–302 ms median full load, none flagged. One round only, not yet a baseline.
+- **`performance_glitch_user`:** a fixed delay of about 5.1 s before the products page appears, flagged SLOW in the login-action row. Navigation Timing can't see it: the page's load event fires at about 210 ms, and the page is drawn about 5 s later.
 
 ## Tech stack
 
@@ -77,8 +99,11 @@ tests/                  SauceDemo UI test specs
 tests/api/              Restful Booker API test specs
 tests/support/          Shared helpers: saved login, money maths, booking API helpers
 pages/                  Page objects for SauceDemo
+perf/k6/                k6 load test for Restful Booker
+perf/page-load/         SauceDemo page-load timings (own config: playwright.perf.config.ts)
 docs/                   Exploratory testing notes and bug findings
 docs/api-notes.md       Restful Booker endpoints, status codes and API test plan
+docs/perf-notes.md      Performance plan, baselines, thresholds and findings
 CLAUDE.md               Rules for writing tests in this repo (used by Claude Code)
 .github/                CI workflow and pull request checklist
 ```

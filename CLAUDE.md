@@ -30,7 +30,7 @@
   ```
 
 ## API tests
-- API tests for Restful Booker go in `tests/api/` and run only in the `api` project (no browser). Shared helpers and the demo credentials are in `tests/support/bookingApi.ts`; API behaviour is recorded in `docs/api-notes.md`.
+- API tests for Restful Booker go in `tests/api/` and run only in the `api` project (no browser). Shared helpers are in `tests/support/bookingApi.ts`. The demo credentials are defined only in `tests/support/booker-credentials.json`, which `bookingApi.ts` imports and the k6 script reads; never copy them elsewhere. API behaviour is recorded in `docs/api-notes.md`.
 - Each test creates its own data and cleans up after itself (delete what it created, e.g. in `afterEach` or a `finally`). The sandbox is shared, so use `buildBooking()` for unique names.
 - Never rely on fixed booking IDs; use the ID returned when the test creates a booking.
 - Check the status AND the body of every response.
@@ -40,6 +40,10 @@
   // Known bug: see docs/api-notes.md#2-surprises-and-departures-from-rest-conventions
   test.fail();
   ```
+
+## Performance
+- Perf code lives in `perf/` (k6 in `perf/k6/`, page-load timings in `perf/page-load/` with `playwright.perf.config.ts`). Never put it in `tests/`, and never add it to CI or the main config. Run it with `npm run perf:api` and `npm run perf:pages`.
+- Thresholds and budgets change only with a new baseline written in `docs/perf-notes.md`. Never change them to make a run pass. If a run fails at the same time as a sandbox reset, re-run it.
 
 ## Before finishing any change
 - Run the tests: `npx playwright test`.

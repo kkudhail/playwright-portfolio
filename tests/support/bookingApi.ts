@@ -1,12 +1,16 @@
 import { randomUUID } from 'crypto';
 import { expect, type APIRequestContext } from '@playwright/test';
+import bookerCredentials from './booker-credentials.json';
 
 // Helpers for the Restful Booker API tests in tests/api/. Requests use the
 // 'api' project's baseURL and JSON headers from playwright.config.ts.
 // API behaviour and quirks are recorded in docs/api-notes.md.
 
-/** Public demo credentials from the Restful Booker API docs. The only place they are defined. */
-export const ADMIN_CREDENTIALS = { username: 'admin', password: 'password123' } as const;
+/**
+ * Public demo credentials from the Restful Booker API docs. Defined only in
+ * booker-credentials.json, which the k6 load test (perf/k6/) also reads.
+ */
+export const ADMIN_CREDENTIALS: Readonly<{ username: string; password: string }> = bookerCredentials;
 
 export interface BookingDates {
   checkin: string; // YYYY-MM-DD
