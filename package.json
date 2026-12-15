@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "perf:api": "k6 run --vus 10 --duration 1m --summary-export perf/results/k6-summary.json perf/k6/booking-load.js",
+    "perf:pages": "playwright test -c playwright.perf.config.ts"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",

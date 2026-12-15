@@ -7,3 +7,6 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 /.playwright-mcp/
+
+# Performance run output (k6 and page-load results)
+/perf/results/
