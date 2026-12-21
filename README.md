@@ -137,6 +137,40 @@ npx playwright show-report
 
 Claude Code writes the code, following the rules in [CLAUDE.md](CLAUDE.md): `data-test` locators, no fixed waits, meaningful assertions, and independent tests. I set those standards and review every change against a [pull request checklist](.github/pull_request_template.md). I also check that tests fail when they should, for example by breaking an expected value and confirming the test catches it. Every change is merged through a pull request with CI.
 
+### How I reviewed AI-written code
+
+I review AI-written code the way I'd review a colleague's: I check what it assumes, not just whether it runs. Every example below links to the evidence in this repo.
+
+**1. The glitch user's delay wasn't where the plan expected**
+
+The plan assumed `performance_glitch_user`'s delay might be in the login step, so it timed the login action as its own row. Testing showed that opening the products page directly gives a normal `loadEventEnd` of about 210 ms, but the page isn't drawn until about 5.2 s. So the delay is in drawing the page, after the browser's load event, and a Navigation Timing headline alone would have missed it.
+
+Evidence: [plan, section 3](docs/perf-notes.md#3-page-load-timings-for-sauce-demo) and [findings, section 4](docs/perf-notes.md#first-round-2026-12-15)
+
+**2. The k6 script lost its token and left bookings behind**
+
+The script fetched one token in `setup()` and shared it for the whole run. In baseline run 2 the sandbox restarted and forgot it, so every update and delete got 403 and 9 test bookings were left undeleted. The fix gives each virtual user a new token after a 403 and retries once, but the 403 still counts as a failed request, so the problem stays visible in the results.
+
+Evidence: [baseline run 2](docs/perf-notes.md#baseline-2026-12-15) and [rule 7](docs/perf-notes.md#keeping-the-load-polite)
+
+**3. Re-run, not raise the threshold**
+
+The first 10-user load test failed 2 of its 9 thresholds. The failure lined up with the sandbox's reset, which happens about every 10 minutes: requests stalled for several seconds, then every user's token was lost at once. A re-run started just after a reset passed every threshold, so the thresholds stayed as they were, and "re-run, don't loosen" is now a rule in [CLAUDE.md](CLAUDE.md).
+
+Evidence: [10-user load test, runs A and B](docs/perf-notes.md#load-test-10-vus-for-1-minute-2026-12-15) and [rule 8](docs/perf-notes.md#keeping-the-load-polite)
+
+**4. A lenient helper for clean-up, strict assertions in the tests**
+
+The `deleteBooking()` helper accepts 201 or 405, because 405 is what the API returns for a booking that's already gone. That's fine for clean-up, but a test that used it would pass even if delete were broken. So the Create and Delete tests call the API directly and check the status and body themselves, and the Delete test then confirms that a GET returns 404.
+
+Evidence: [`tests/support/bookingApi.ts`](tests/support/bookingApi.ts), [`tests/api/booking.api.spec.ts`](tests/api/booking.api.spec.ts) and [error responses](docs/api-notes.md#error-responses-seen)
+
+**5. High severity doesn't mean high priority**
+
+Claude Code found these bugs while exploring the site with the Playwright MCP browser, and I set the priorities in my manual review (see the Method line in [docs/exploratory-notes.md](docs/exploratory-notes.md)). A product that doesn't exist can be added to the cart, and the checkout page then crashes to a blank screen. That crash is high severity, but users can only reach it by editing the URL, so both bugs are rated P2, not P0. Severity and priority are rated separately for exactly this reason.
+
+Evidence: [priority and severity](docs/exploratory-notes.md#priority-and-severity) and [review notes](docs/exploratory-notes.md#review-notes)
+
 ## Known limitations
 
 - **Firefox is disabled.** It fails to launch on my development machine, so the Firefox project is commented out in `playwright.config.ts` and doesn't run in CI either. Details are in [docs/exploratory-notes.md](docs/exploratory-notes.md#known-limitations).
